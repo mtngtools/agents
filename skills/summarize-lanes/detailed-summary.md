@@ -1,6 +1,6 @@
 # Detailed lane summary
 
-This is the one format for a detailed lane summary. `summarize-lanes` prints it whenever a human asks. `lifeguard-in-lanes` prints it at a **milestone** (a lane opening its PR, or a lane's PR merging) in place of that tick's table or line. It is read-only: building it writes nothing.
+This is the one format for a detailed lane summary. `summarize-lanes` prints it whenever a human asks. `lifeguard-in-lanes` prints it at a **milestone** (a lane opening its PR, or a lane's PR merging) in place of that tick's table or line. `coordinate-lanes` prints it when the human asks and at close-out. It is read-only: building it writes nothing.
 
 ## Gather
 

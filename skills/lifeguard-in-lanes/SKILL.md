@@ -19,11 +19,11 @@ The lifeguard watches the lanes and never swims. Each run is one **tick**: read 
 ```
 
 **A lifeguard writes exactly three things:**
-- a message to a lane (`SendMessage`);
+- a message to a lane or the coordinator (`SendMessage`);
 - a `LIFEGUARD` comment on the lanes' issue;
 - a notification to the human (`PushNotification`).
 
-Everything else belongs to the lanes or the human, including code, branches, PRs, tickets and the issue's body. A drowning lane gets rescued by its own session or by the human. The lifeguard's job is to make sure one of them knows.
+Everything else belongs to the lanes, the coordinator or the human, including code, branches, PRs, tickets and the issue's body. A drowning lane gets rescued by its own session, the coordinator or the human. The lifeguard's job is to make sure one of them knows.
 
 ## Each tick
 
@@ -31,6 +31,7 @@ Everything else belongs to the lanes or the human, including code, branches, PRs
 
 - **The lanes' issue:** its body (lanes, handoffs, merge order) and every comment (`CHECK-IN`, `CANDIDATE`, `HANDOFF`, `STUCK`, `DONE`, `LIFEGUARD`).
 - **The sessions:** run `ListAgents`. Its first line is your own name and ref. Each lane's check-in names its session and ref, so match rows on both: two sessions can share a name. Message a lane through the row you just matched, and add `[<ref>]` to the name when two rows share it.
+- **The coordinator:** if one has checked in (`CHECK-IN Coordinator`), its session's status, matched the same way.
 - **The PRs:** for each lane that has posted `DONE`, run `gh pr view <pr> --repo <owner/name> --json state,mergedAt`. A lane's first `DONE` and a PR that has newly merged are both **milestones**.
 - **On duty:** if the issue has no on-duty line from your session yet, comment `LIFEGUARD on duty — session <name> [<ref>], every <interval>`. The lanes learn who is messaging them from that line.
 
@@ -49,12 +50,14 @@ A lane is **drowning** when any of these is true:
 
 When one lane's trouble strands another (a `STUCK` waiting on a lane that's offline), the **root** is the lane being waited on. Name the root.
 
+A coordinator that is offline or missing is drowning too, and gets the alert at once: restarting it is the human's. Support sessions and reviewers sit idle by design, so they get no verdict.
+
 **Done when:** every lane has one verdict and the evidence for it.
 
 ### 3. Act
 
 - **First sighting:** `SendMessage` the lane with what you saw, and ask it to post a one-line status on the issue. If it's offline, a message can't reach it, so go straight to the alert.
-- **Still drowning at the next tick:** send the alert. `PushNotification` the human with the lane and what you saw, and comment `LIFEGUARD — Lane <n>: <what you saw>` on the issue. Alert **once** per trouble, and alert again only if the trouble changes.
+- **Still drowning at the next tick:** send the alert. `PushNotification` the human with the lane and what you saw, comment `LIFEGUARD — Lane <n>: <what you saw>` on the issue, and message the coordinator, if one is on duty, so the rescue starts. Alert **once** per trouble, and alert again only if the trouble changes.
 - **Back to swimming** after an alert: comment `LIFEGUARD — Lane <n> back: <evidence>`.
 - **Everyone swimming:** write nothing. A quiet tick is the normal tick.
 
@@ -75,7 +78,7 @@ Use one row per lane and a short phrase per cell. The evidence belongs on the is
 
 ### 5. Close out
 
-Once every lane has posted `DONE`, comment the lanes' PRs on the issue in the merge order it gives, and notify the human, because the merges are theirs. Keep ticking after that, since each merge is a milestone.
+Once every lane has posted `DONE`, comment the lanes' PRs on the issue in the merge order it gives, and notify the human, because the merges are theirs. Skip both when a coordinator is on duty: the landing is its to lay out. Keep ticking after that, since each merge is a milestone.
 
 Once every lane's PR has merged or closed, print the final detailed summary, notify the human, and stop the loop that runs you. For a fixed interval that means `CronList` then `CronDelete`; for a self-paced loop, `ScheduleWakeup` with `stop`.
 

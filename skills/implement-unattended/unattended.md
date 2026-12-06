@@ -54,11 +54,12 @@ A ticket that could not be brought into the round is **unfinished**, not a secon
 
 A prompt written by `/tickets-to-lanes` makes this session one **lane** of several building the same map at once. The prompt names your lane and the map's `agent:communication` issue. That issue is the lanes' shared plan: which tickets are yours, the **handoffs** you give and take, and the protocol for both. Read it before you settle the base, and treat its tables as the round's scope.
 
-A lane takes three steps an unattended session otherwise never takes:
+A lane takes four steps an unattended session otherwise never takes:
 
 - **Push at each handoff you give.** When your handoff's tickets are integrated and the gate is green, push your integration branch before your PR, so the receiving lane can build on it.
-- **Wait on each handoff you take, and on nothing else.** Build every ticket that doesn't wait first. A sibling that goes silent past the issue's limit is a handback, not a longer wait.
+- **Wait on each handoff you take, and on nothing else** but your support session's answer, when that is all you have left. Build every ticket that doesn't wait first. A sibling that goes silent past the issue's limit is a handback, not a longer wait.
 - **Stack each handoff you take.** Your base is `origin/main` plus every handoff you merged into your integration branch, and each merge is a stacking row in your PR's table. Branch the tickets that waited off the integration branch after that merge.
+- **Hand context-heavy jobs to your support session.** A flake to chase, a long log to read, a conflict on a handoff: message the support session the issue names for your lane, and keep building. The issue's protocol says how its answer comes back.
 
 Everything else holds: only your lane's tickets, one PR, nothing merged.
 
@@ -71,7 +72,7 @@ Unattended sessions fail by grinding, not by quitting. Stop and write the handba
 - **Everything left is parked.** There is no more independent work; continuing means reaching into what you parked.
 - **You reached something out of bounds that you cannot route around** — a false premise in the ticket, a spec the work contradicts, a gate you would have to disable. These are handbacks, and they are the most valuable thing an unattended session produces.
 
-**Do not wait, poll, or schedule a re-check.** The human is away; there is nothing to wait for. The one exception is a lane waiting on a handoff it takes: see [in a lane](#in-a-lane).
+**Do not wait, poll, or schedule a re-check.** The human is away; there is nothing to wait for. The one exception is a lane waiting on a handoff it takes, or on its support session's answer when that is all it has left: see [in a lane](#in-a-lane).
 
 ## The handback
 

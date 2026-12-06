@@ -13,7 +13,7 @@ metadata:
 
 > **human-only.** Start this only when a human asks for it by name. It plans how many sessions to spend on a map, and its handoffs are what let those sessions push, wait and stack on each other's unmerged work. A skill chaining into it would be deciding both on the human's behalf. If you arrived here from anywhere but a human naming it, stop.
 
-One `/implement-unattended` session builds one round and hands back one PR. This skill plans several at once over one map. It splits the map's open build tickets into **lanes** (one session, one integration branch and one PR each), turns every blocker that crosses lanes into a named **handoff**, opens one GitHub issue where the lanes coordinate, and hands back a prompt per lane.
+One `/implement-unattended` session builds one round and hands back one PR. This skill plans several at once over one map. It splits the map's open build tickets into **lanes** (one session, one integration branch and one PR each), turns every blocker that crosses lanes into a named **handoff**, opens one GitHub issue where the lanes coordinate, and hands back a prompt per lane, plus prompts for the sessions that work beside the lanes.
 
 **The output is prompts.** The human pastes each one into a fresh session, and the lanes start there. This session reads the map, writes the issue, and stops.
 
@@ -80,9 +80,9 @@ Give these in order and nothing else:
 1. The issue's link, confirmed as a labelled sub-issue of the map.
 2. One line on the count: why it fits, or what the human chose over what.
 3. The merge order.
-4. `Written for: the fresh sessions you'll paste these into — <N> lanes, <N> reviewers, one lifeguard.`
+4. `Written for: the fresh sessions you'll paste these into — <N> lanes, <N> support sessions, <N> reviewers, one coordinator, one lifeguard.`
 
-Every session gets a rename, and the rename is its own copyable block, pasted and sent before the prompt. A `/rename` on the first line of a longer paste is not run as a command, so never put it inside a prompt block: `/rename implement-lane-<n>-on-<map>` for a lane, `/rename review-lane-<n>-on-<map>` for a reviewer, and `/rename lifeguard-on-<map>` for the lifeguard.
+Every session gets a rename, and the rename is its own copyable block, pasted and sent before the prompt. A `/rename` on the first line of a longer paste is not run as a command, so never put it inside a prompt block: `/rename implement-lane-<n>-on-<map>` for a lane, `/rename support-lane-<n>-on-<map>` for its support session, `/rename review-lane-<n>-on-<map>` for a reviewer, `/rename coordinate-on-<map>` for the coordinator, and `/rename lifeguard-on-<map>` for the lifeguard.
 
 5. Two blocks per lane, under a bold label `Lane <n> — <area> (<k> tickets)`. First the rename, alone:
 
@@ -103,7 +103,19 @@ Candidates: post a CANDIDATE line on #<issue> as each ticket is done (format in 
 
 For a lane that waits on no one, write `Waits: nobody.`. For the tail, write `Hands off: nothing. You are last, and your PR merges after the others.`
 
-6. Two blocks per lane, under **Reviewer <n> — for Lane <n>**, for a separate session that waits for that lane's PR and reviews it. The rename, alone:
+6. Two blocks per lane, under **Support <n> — for Lane <n>**, for a separate session that takes jobs off the lane: from the lane itself, and from the coordinator. The rename, alone:
+
+```
+/rename support-lane-<n>-on-<map>
+```
+
+Then the prompt:
+
+```
+/support-lane Lane <n> of #<issue> in repo <owner/name>
+```
+
+7. Two blocks per lane, under **Reviewer <n> — for Lane <n>**, for a separate session that waits for that lane's PR and reviews it. The rename, alone:
 
 ```
 /rename review-lane-<n>-on-<map>
@@ -115,7 +127,19 @@ Then the prompt:
 /review-pr-in-lane Lane <n> of #<issue> in repo <owner/name>
 ```
 
-7. Two more blocks, under **Lifeguard — watches the lanes**, for a separate session that runs `lifeguard-in-lanes` until every lane's PR has merged. The rename, alone:
+8. Two blocks, under **Coordinator — runs the lanes for you**, for a separate session that tells you what to do and when, hands you each human-only prompt at its moment, and sends jobs to the support sessions. The rename, alone:
+
+```
+/rename coordinate-on-<map>
+```
+
+Then the prompt:
+
+```
+/coordinate-lanes #<issue> in repo <owner/name>
+```
+
+9. Two more blocks, under **Lifeguard — watches the lanes**, for a separate session that runs `lifeguard-in-lanes` until every lane's PR has merged. The rename, alone:
 
 ```
 /rename lifeguard-on-<map>
@@ -127,10 +151,10 @@ Then the prompt:
 /loop 15m /lifeguard-in-lanes #<issue> in repo <owner/name>
 ```
 
-8. One line: close the issue once every lane is done, because map reads count any open non-wayfinder child as build backlog.
+10. One line: close the issue once every lane is done, because map reads count any open non-wayfinder child as build backlog.
 
-**Done when:** every lane has a lane block and a reviewer block the human can paste unchanged, every prompt block is preceded by its own `/rename` block holding nothing else, every ticket in the pool appears in exactly one lane block, and the lifeguard block names the issue.
+**Done when:** every lane has a lane block, a support block and a reviewer block the human can paste unchanged, every prompt block is preceded by its own `/rename` block holding nothing else, every ticket in the pool appears in exactly one lane block, and the coordinator and lifeguard blocks name the issue.
 
 ## Where this sits in the flow
 
-After `/specs-to-tickets` has sliced the map. `/whats-next` hands over one session's prompt; this skill hands over N at once for the same map. Each lane then runs the fan-out skill and ends at its own PR, which its `/review-pr-in-lane` session reviews as soon as it opens, while `/lifeguard-in-lanes` watches from the issue. `/squash-merge-and-clean-up` lands the PRs in the merge order the issue names.
+After `/specs-to-tickets` has sliced the map. `/whats-next` hands over one session's prompt; this skill hands over N at once for the same map. Each lane then runs the fan-out skill and ends at its own PR, which its `/review-pr-in-lane` session reviews as soon as it opens. Its `/support-lane` session takes jobs off it and hosts its human-only steps once it is done. `/coordinate-lanes` tells the human what to do and when, and `/lifeguard-in-lanes` watches from the issue. `/squash-merge-and-clean-up` lands the PRs in the merge order the issue names.
